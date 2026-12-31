@@ -4,7 +4,7 @@
 
 PurposeForgeAI is an experimental, local-first conversational assistant prototype. Version 0.3.0 adds a small, dependency-free Multinomial Naive Bayes classifier that learns to sort example messages into intent categories.
 
-> **Honest capability note:** the classifier is genuine machine learning, trained on labelled example sentences included in the source code. It classifies intent and selects fixed response templates; it is not a generative language model (LLM) and does not have GPT-style open-ended language generation.
+> **Honest capability note:** the classifier is genuine machine learning, trained on labelled example sentences included in the source code. It classifies intent and selects response handlers through a dictionary-based registry (not an if/elif/else response chain); the handlers currently return fixed templates; it is not a generative language model (LLM) and does not have GPT-style open-ended language generation.
 
 ## Features
 
