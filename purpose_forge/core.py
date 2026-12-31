@@ -24,7 +24,7 @@ class PurposeForgeAI:
         cleaned = " ".join(text.lower().strip().split())
         if not cleaned:
             return "empty"
-        if any(word in cleaned for word in ("hello", "hi", "hey")):
+        if any(word in cleaned.split() for word in ("hello", "hi", "hey")):
             return "greeting"
         if cleaned in {"help", "/help", "what can you do?"}:
             return "help"
@@ -59,7 +59,7 @@ class PurposeForgeAI:
             answer = "The local system date and time is " + datetime.now().astimezone().isoformat(timespec="seconds") + "."
         elif intent == "memory":
             previous = [m["content"] for m in self.memory.history() if m["role"] == "user"]
-            if len(previous) <= 1:
+            if len(previous) == 0:
                 answer = "I only have this message in the current session so far."
             else:
                 answer = "Earlier in this session, you said: " + " | ".join(previous[:-1][-3:])
