@@ -11,33 +11,32 @@ from itertools import product
 from purpose_forge.ml_intent import build_intent_classifier
 
 
-# These wording components are deliberately different from many training
-# examples. The Cartesian product creates 200 cases per intent (1,000 total).
+# Five x five x eight = 200 generated cases per intent (1,000 total).
 INTENT_PATTERNS = {
     "greeting": (
         ("hey", "hiya", "hello there", "good evening", "greetings"),
         ("there", "assistant", "PurposeForge", "how's it going", "friend"),
-        ("", "!", " today", " again"),
+        ("", "!", " today", " again", " how are you", " nice to meet you", " online", " there today"),
     ),
     "help": (
         ("could you", "please", "I need you to", "would you", "show me how to"),
         ("assist me", "guide me", "explain your features", "provide instructions", "help out"),
-        ("", " please", " with this", " if possible"),
+        ("", " please", " with this", " if possible", " right now", " step by step", " when you can", " today"),
     ),
     "identity": (
         ("tell me", "explain", "describe", "I'd like to know", "can you say"),
         ("what you are", "who you are", "your identity", "what this program is", "your purpose"),
-        ("", " please", " briefly", " to me"),
+        ("", " please", " briefly", " to me", " in simple words", " right now", " clearly", " today"),
     ),
     "datetime": (
         ("what is", "tell me", "show me", "could you give me", "I'd like to know"),
         ("the time", "today's date", "the current date", "the current time", "what day it is"),
-        ("", " please", " right now", " locally"),
+        ("", " please", " right now", " locally", " today", " at this moment", " for me", " currently"),
     ),
     "memory": (
         ("what did I", "can you recall", "please repeat", "do you remember", "look back at what I"),
         ("say before", "write earlier", "mention previously", "tell you last", "said in this session"),
-        ("", " please", " from our chat", " again"),
+        ("", " please", " from our chat", " again", " earlier today", " in this conversation", " a moment ago", " previously"),
     ),
 }
 
