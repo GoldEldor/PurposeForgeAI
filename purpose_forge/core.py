@@ -30,6 +30,10 @@ class PurposeForgeAI:
             "memory": self._memory_response,
             "fallback": self._fallback_response,
         }
+        self.history_writers = {
+            True: self._store_exchange,
+            False: self._skip_exchange,
+        }
 
     def detect_intent(self, text: str) -> str:
         return self.intent_model.predict(text)
@@ -39,11 +43,15 @@ class PurposeForgeAI:
         intent = text and self.detect_intent(text)
         handler = self.response_handlers.get(intent, self._fallback_response)
         answer = handler(text)
-
-        if text:
-            self.memory.add("user", text)
-            self.memory.add("assistant", answer)
+        self.history_writers[bool(text)](text, answer)
         return answer
+
+    def _store_exchange(self, text: str, answer: str) -> None:
+        self.memory.add("user", text)
+        self.memory.add("assistant", answer)
+
+    def _skip_exchange(self, text: str, answer: str) -> None:
+        return None
 
     def _empty_response(self, text: str) -> str:
         return "Please type a message so I can respond."
@@ -71,8 +79,10 @@ class PurposeForgeAI:
     def _memory_response(self, text: str) -> str:
         previous = [
             message["content"]
-            for message in self.memory.history()
-            if message["role"] == "user"
+            for message in filter(
+                lambda message: message["role"] == "user",
+                self.memory.history(),
+            )
         ]
         recent_messages = " | ".join(previous[-3:])
         responses = {
