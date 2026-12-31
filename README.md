@@ -1,19 +1,20 @@
 # PurposeForgeAI
 
-**2026 Prototype — first public implementation**
+**2026 Prototype — machine-learning upgrade in progress**
 
-PurposeForgeAI is an experimental, local-first conversational assistant prototype. This first version demonstrates a working chat loop, lightweight session memory, simple intent handling, and automated tests.
+PurposeForgeAI is an experimental, local-first conversational assistant prototype. Version 0.2.0 adds a small, dependency-free Multinomial Naive Bayes classifier that learns to sort example messages into intent categories.
 
-> **Honest capability note:** this release uses a deterministic Python response engine. It is not a trained neural language model and does not claim human-like understanding, consciousness, or access to live internet services.
+> **Honest capability note:** the classifier is genuine machine learning, trained on labelled example sentences included in the source code. It classifies intent and selects fixed response templates; it is not a generative language model (LLM) and does not have GPT-style open-ended language generation.
 
 ## Features
 
 - Interactive command-line chat
 - Per-session conversation history
-- Simple intent detection (greetings, help, time, identity, and general fallback)
-- Clear, inspectable Python implementation
+- Naive Bayes intent classification trained from labelled examples
+- Confidence threshold and honest fallback for unfamiliar messages
+- Current date/time response
 - Automated tests using Python's standard library
-- No API key, payment card, or external service required
+- No API key, payment card, or third-party package required
 
 ## Requirements
 
@@ -28,13 +29,22 @@ From the repository root:
 python app.py
 ```
 
-Type `/help` for commands and `/quit` to exit.
+Type `/help` for capabilities and `/quit` to exit.
 
 ## Test
 
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+## How the machine-learning part works
+
+1. The project stores labelled example sentences such as greetings and help requests.
+2. The Naive Bayes learner counts words for each intent during training.
+3. For a new message, it calculates which intent is most probable.
+4. If confidence is too low, it uses an honest fallback instead of pretending to understand.
+
+The model is small and its training examples are limited. It can make mistakes and should be evaluated with new test sentences before being described as reliable.
 
 ## Project layout
 
@@ -43,20 +53,22 @@ purpose_forge/
   __init__.py
   core.py
   memory.py
+  ml_intent.py
 app.py
 tests/
   test_core.py
+  test_ml_intent.py
 README.md
 LICENSE
 ```
 
 ## Roadmap
 
-1. Keep the local prototype reliable and tested.
-2. Add a provider interface for optional language-model backends.
-3. Add persistent storage only with clear user control.
-4. Add safety, privacy, and capability checks before expanding tools.
+1. Expand and evaluate the labelled training dataset.
+2. Add a controlled way to collect and review new training examples.
+3. Explore a small neural language model as a separate future step.
+4. Add a browser interface after the core is reliable.
 
 ## Release record
 
-The repository's initial prototype documentation is dated **2026-12-31**. This is the project start record, not a claim that an earlier release occurred.
+Version 0.2.0 is being developed on a feature branch. It is not yet merged into the main branch or declared a stable release.
