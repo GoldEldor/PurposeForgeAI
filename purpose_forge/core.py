@@ -62,7 +62,7 @@ class PurposeForgeAI:
             if len(previous) == 0:
                 answer = "I only have this message in the current session so far."
             else:
-                answer = "Earlier in this session, you said: " + " | ".join(previous[:-1][-3:])
+                answer = "Earlier in this session, you said: " + " | ".join(previous[-3:])
         else:
             answer = (
                 "I don't have a reliable rule for that yet. I can still keep the "
