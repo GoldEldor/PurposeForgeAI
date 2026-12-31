@@ -2,7 +2,7 @@
 
 **2026 Prototype — machine-learning upgrade in progress**
 
-PurposeForgeAI is an experimental, local-first conversational assistant prototype. Version 0.2.0 adds a small, dependency-free Multinomial Naive Bayes classifier that learns to sort example messages into intent categories.
+PurposeForgeAI is an experimental, local-first conversational assistant prototype. Version 0.3.0 adds a small, dependency-free Multinomial Naive Bayes classifier that learns to sort example messages into intent categories.
 
 > **Honest capability note:** the classifier is genuine machine learning, trained on labelled example sentences included in the source code. It classifies intent and selects fixed response templates; it is not a generative language model (LLM) and does not have GPT-style open-ended language generation.
 
@@ -71,4 +71,4 @@ LICENSE
 
 ## Release record
 
-Version 0.2.0 is being developed on a feature branch. It is not yet merged into the main branch or declared a stable release.
+Version 0.3.0 is being developed on a feature branch. It is not yet merged into the main branch or declared a stable release.
