@@ -30,10 +30,10 @@ class PurposeForgeAI:
             "memory": self._memory_response,
             "fallback": self._fallback_response,
         }
-        self.history_writers = {
-            True: self._store_exchange,
-            False: self._skip_exchange,
-        }
+        self.history_writers = (
+            self._skip_exchange,
+            self._store_exchange,
+        )
 
     def detect_intent(self, text: str) -> str:
         return self.intent_model.predict(text)
@@ -85,10 +85,10 @@ class PurposeForgeAI:
             )
         ]
         recent_messages = " | ".join(previous[-3:])
-        responses = {
-            True: "Earlier in this session, you said: " + recent_messages,
-            False: "I only have this message in the current session so far.",
-        }
+        responses = (
+            "I only have this message in the current session so far.",
+            "Earlier in this session, you said: " + recent_messages,
+        )
         return responses[bool(recent_messages)]
 
     def _fallback_response(self, text: str) -> str:
