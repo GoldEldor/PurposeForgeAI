@@ -27,10 +27,10 @@ class CoreTests(unittest.TestCase):
         self.assertIn("Hello", self.ai.reply("hello"))
 
     def test_help(self):
-        self.assertIn("simple rules", self.ai.reply("/help"))
+        self.assertIn("Naive Bayes", self.ai.reply("/help"))
 
     def test_identity(self):
-        self.assertIn("0.1.0", self.ai.reply("Who are you?"))
+        self.assertIn("0.2.0", self.ai.reply("Who are you?"))
 
     def test_empty_input(self):
         self.assertIn("type a message", self.ai.reply("   "))
@@ -42,7 +42,7 @@ class CoreTests(unittest.TestCase):
 
     def test_fallback_is_honest(self):
         answer = self.ai.reply("Explain an unknown complicated topic")
-        self.assertIn("don't have a reliable rule", answer)
+        self.assertIn("haven't learned", answer)
 
 
 if __name__ == "__main__":
