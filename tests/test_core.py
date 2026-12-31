@@ -30,7 +30,7 @@ class CoreTests(unittest.TestCase):
         self.assertIn("Naive Bayes", self.ai.reply("/help"))
 
     def test_identity(self):
-        self.assertIn("0.2.0", self.ai.reply("Who are you?"))
+        self.assertIn("0.3.0", self.ai.reply("Who are you?"))
 
     def test_empty_input(self):
         self.assertIn("type a message", self.ai.reply("   "))
