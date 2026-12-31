@@ -5,7 +5,7 @@ from purpose_forge import PurposeForgeAI
 
 def main() -> None:
     assistant = PurposeForgeAI()
-    print("PurposeForgeAI 0.2.0 — 2026 machine-learning prototype")
+    print("PurposeForgeAI 0.3.0 — 2026 machine-learning prototype")
     print("Type /help for help or /quit to exit.")
     while True:
         try:
