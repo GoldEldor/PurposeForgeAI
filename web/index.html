@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PurposeForgeAI text and file workspace">
+  <title>PurposeForgeAI</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1020;--panel:#141c31;--line:#26334e;--text:#edf2ff;--muted:#a9b5cc;--accent:#8b9cff;--good:#9ee6bd}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1a2850 0,#0b1020 48%);color:var(--text);font:16px/1.5 system-ui,sans-serif;min-height:100vh}
+    header{max-width:1050px;margin:auto;padding:38px 22px 20px}h1{font-size:clamp(2rem,5vw,3.2rem);margin:0;letter-spacing:-.04em}header p,.muted{color:var(--muted)}
+    main{max-width:1050px;margin:auto;padding:10px 22px 48px;display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+    section{background:rgba(20,28,49,.94);border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}h2{margin:0 0 6px;font-size:1.35rem}
+    label{display:block;font-weight:650;margin:16px 0 7px}textarea,input{width:100%;border:1px solid var(--line);border-radius:11px;background:#0c1427;color:var(--text);padding:12px;font:inherit}textarea{min-height:115px;resize:vertical}
+    button{border:0;border-radius:11px;background:var(--accent);color:#10162a;font:700 15px system-ui;padding:11px 17px;margin-top:12px;cursor:pointer}button:disabled{opacity:.6;cursor:wait}
+    .output{white-space:pre-wrap;overflow-wrap:anywhere;background:#0c1427;border:1px solid var(--line);border-radius:11px;padding:13px;margin-top:14px;min-height:52px}
+    a{color:var(--good)}.hint{font-size:.9rem;color:var(--muted)}footer{text-align:center;color:var(--muted);padding:0 20px 28px}
+    @media(max-width:760px){main{grid-template-columns:1fr}header{padding-top:27px}}
+  </style>
+</head>
+<body>
+  <header><p class="muted">YOUR CREATIVE WORKSPACE</p><h1>PurposeForgeAI</h1><p>One place to work with text and create useful files.</p></header>
+  <main>
+    <section>
+      <h2>💬 Text Agent</h2><p class="muted">Send a message to the PurposeForgeAI text assistant.</p>
+      <form id="chat-form"><label for="message">Your message</label><textarea id="message" maxlength="4000" required placeholder="Write a message..."></textarea><button id="chat-button">Send message</button></form>
+      <div class="output" id="chat-output" aria-live="polite">Your response will appear here.</div>
+      <p class="hint">Prototype note: the current text engine uses simple rules, not a trained large language model.</p>
+    </section>
+    <section>
+      <h2>📁 File-Making Agent</h2><p class="muted">Create a text, Markdown, or Python file.</p>
+      <form id="file-form"><label for="filename">File name</label><input id="filename" maxlength="100" required placeholder="notes.txt">
+      <label for="file-content">File contents</label><textarea id="file-content" required placeholder="Write what should go in the file..."></textarea>
+      <button id="file-button">Create file</button></form>
+      <div class="output" id="file-output" aria-live="polite">Your file result will appear here.</div>
+      <p class="hint">Supported extensions: .txt, .md and .py. Existing files are never overwritten.</p>
+    </section>
+  </main>
+  <footer>PurposeForgeAI · Early web prototype</footer>
+  <script>
+    async function send(form, endpoint, button, output, makePayload) {
+      button.disabled = true; output.textContent = "Working...";
+      try {
+        const response = await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(makePayload())});
+        const data = await response.json();
+        if(!response.ok) throw new Error(data.error || "Request failed.");
+        if(data.reply) output.textContent = data.reply;
+        else output.innerHTML = "Created <strong></strong>. <a>Download file</a>";
+        if(data.download_url){output.querySelector("strong").textContent=data.filename;const link=output.querySelector("a");link.href=data.download_url;link.download=data.filename;}
+      } catch(error) { output.textContent = error.message || "Something went wrong."; }
+      finally { button.disabled = false; }
+    }
+    const chatForm=document.getElementById("chat-form");
+    chatForm.addEventListener("submit",event=>{event.preventDefault();const button=document.getElementById("chat-button");send(chatForm,"/api/chat",button,document.getElementById("chat-output"),()=>({message:document.getElementById("message").value}));});
+    const fileForm=document.getElementById("file-form");
+    fileForm.addEventListener("submit",event=>{event.preventDefault();const button=document.getElementById("file-button");send(fileForm,"/api/files",button,document.getElementById("file-output"),()=>({filename:document.getElementById("filename").value,content:document.getElementById("file-content").value}));});
+  </script>
+</body>
+</html>
