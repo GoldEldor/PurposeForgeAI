@@ -1,74 +1,98 @@
-"""Deterministic conversational core for the PurposeForgeAI prototype."""
+"""Machine-learning conversational core for the PurposeForgeAI prototype."""
 
 from datetime import datetime
-from typing import Optional
+from typing import Callable, Optional
 
 from .memory import ConversationMemory
+from .ml_intent import build_intent_classifier
 
 
 class PurposeForgeAI:
-    """A small rule-based assistant prototype with per-instance chat memory.
+    """A small ML intent-classification assistant with per-session chat memory.
 
-    This class is intentionally transparent: it routes a few common intents and
-    uses a fallback response for everything else. It is not an LLM.
+    A Naive Bayes model learns to classify message intent from labelled examples.
+    A response registry maps predicted intents to handlers. Responses are still
+    template-based; this is not a generative language model.
     """
 
     name = "PurposeForgeAI"
-    version = "0.1.0"
+    version = "0.3.0"
 
     def __init__(self, memory: Optional[ConversationMemory] = None) -> None:
         self.memory = memory or ConversationMemory()
+        self.intent_model = build_intent_classifier()
+        self.response_handlers: dict[str, Callable[[str], str]] = {
+            "": self._empty_response,
+            "greeting": self._greeting_response,
+            "help": self._help_response,
+            "identity": self._identity_response,
+            "datetime": self._datetime_response,
+            "memory": self._memory_response,
+            "fallback": self._fallback_response,
+        }
+        self.history_writers = (
+            self._skip_exchange,
+            self._store_exchange,
+        )
 
-    @staticmethod
-    def detect_intent(text: str) -> str:
-        cleaned = " ".join(text.lower().strip().split())
-        if not cleaned:
-            return "empty"
-        if any(word in cleaned.split() for word in ("hello", "hi", "hey")):
-            return "greeting"
-        if cleaned in {"help", "/help", "what can you do?"}:
-            return "help"
-        if "your name" in cleaned or "who are you" in cleaned:
-            return "identity"
-        if "time" in cleaned or "date" in cleaned:
-            return "datetime"
-        if "remember" in cleaned or "what did i say" in cleaned:
-            return "memory"
-        return "fallback"
+    def detect_intent(self, text: str) -> str:
+        return self.intent_model.predict(text)
 
     def reply(self, user_text: str) -> str:
         text = user_text.strip()
-        if not text:
-            return "Please type a message so I can respond."
+        intent = text and self.detect_intent(text)
+        handler = self.response_handlers.get(intent, self._fallback_response)
+        answer = handler(text)
+        self.history_writers[bool(text)](text, answer)
+        return answer
 
-        intent = self.detect_intent(text)
-        if intent == "greeting":
-            answer = "Hello! I'm PurposeForgeAI, a small conversational prototype."
-        elif intent == "help":
-            answer = (
-                "I can greet you, explain what this prototype is, show the current "
-                "date and time, and refer to recent messages in this chat. "
-                "I use simple rules rather than a trained language model."
-            )
-        elif intent == "identity":
-            answer = (
-                "I'm PurposeForgeAI version 0.1.0, an experimental Python "
-                "chat prototype with simple intent handling and session memory."
-            )
-        elif intent == "datetime":
-            answer = "The local system date and time is " + datetime.now().astimezone().isoformat(timespec="seconds") + "."
-        elif intent == "memory":
-            previous = [m["content"] for m in self.memory.history() if m["role"] == "user"]
-            if len(previous) == 0:
-                answer = "I only have this message in the current session so far."
-            else:
-                answer = "Earlier in this session, you said: " + " | ".join(previous[-3:])
-        else:
-            answer = (
-                "I don't have a reliable rule for that yet. I can still keep the "
-                "message in this session, but I won't pretend to know an answer."
-            )
-
+    def _store_exchange(self, text: str, answer: str) -> None:
         self.memory.add("user", text)
         self.memory.add("assistant", answer)
-        return answer
+
+    def _skip_exchange(self, text: str, answer: str) -> None:
+        return None
+
+    def _empty_response(self, text: str) -> str:
+        return "Please type a message so I can respond."
+
+    def _greeting_response(self, text: str) -> str:
+        return "Hello! I'm PurposeForgeAI, a machine-learning conversational prototype."
+
+    def _help_response(self, text: str) -> str:
+        return (
+            "I can greet you, explain what this prototype is, show the current "
+            "date and time, and refer to recent messages in this chat. "
+            "I use a small Naive Bayes machine-learning model to classify intent."
+        )
+
+    def _identity_response(self, text: str) -> str:
+        return (
+            "I'm PurposeForgeAI version 0.3.0, a Python chat prototype using "
+            "a trained Naive Bayes intent classifier and session memory."
+        )
+
+    def _datetime_response(self, text: str) -> str:
+        current_time = datetime.now().astimezone().isoformat(timespec="seconds")
+        return "The local system date and time is " + current_time + "."
+
+    def _memory_response(self, text: str) -> str:
+        previous = [
+            message["content"]
+            for message in filter(
+                lambda message: message["role"] == "user",
+                self.memory.history(),
+            )
+        ]
+        recent_messages = " | ".join(previous[-3:])
+        responses = (
+            "I only have this message in the current session so far.",
+            "Earlier in this session, you said: " + recent_messages,
+        )
+        return responses[bool(recent_messages)]
+
+    def _fallback_response(self, text: str) -> str:
+        return (
+            "I haven't learned how to answer that yet. I can classify a few "
+            "common intents, but I don't generate open-ended answers."
+        )
